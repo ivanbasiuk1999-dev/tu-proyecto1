@@ -1,0 +1,22 @@
+{
+  "name": "tu-proyecto",
+  "private": true,
+  "packageManager": "pnpm@10.17.1",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "start": "turbo run start",
+    "lint": "turbo run lint",
+    "gen:sdk": "pnpm --filter @tu/sdkgenerator run gen",
+    "db:push": "pnpm --filter @tu/api prisma db push",
+    "db:migrate": "pnpm --filter @tu/api prisma migrate dev"
+  },
+  "devDependencies": {
+    "openapi-typescript": "^7.9.1",
+    "turbo": "^2.0.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}

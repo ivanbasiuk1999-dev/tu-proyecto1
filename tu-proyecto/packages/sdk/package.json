@@ -1,0 +1,10 @@
+{
+  "name": "@tu/sdk",
+  "version": "0.0.1",
+  "private": true,
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "gen": "openapi-typescript http://localhost:3001/docs-json -o src/generated/index.ts"
+  }
+}

@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  CLIENT
+  PROVIDER
+}
+
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  passwordHash String?
+  fullName     String
+  role         UserRole      @default(CLIENT)
+  createdAt    DateTime      @default(now())
+
+  // Relaciones
+  provider     Provider?
+  bookingsAsClient Booking[] // 👈 back-relation hacia Booking.client
+}
+
+model Provider {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  bio       String?
+  city      String?
+
+  user      User     @relation(fields: [userId], references: [id])
+  services  ProviderService[]
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  createdAt DateTime @default(now())
+
+  templates ServiceTemplate[]
+}
+
+model ServiceTemplate {
+  id          String   @id @default(cuid())
+  categoryId  String
+  slug        String   @unique
+  title       String
+  description String?
+  unit        String?
+
+  category    Category @relation(fields: [categoryId], references: [id])
+  providers   ProviderService[]
+}
+
+model ProviderService {
+  id               String          @id @default(cuid())
+  providerId       String
+  templateId       String
+  title            String
+  basePriceCents   Int
+  currency         String
+  city             String?
+  isActive         Boolean         @default(true)
+  createdAt        DateTime        @default(now())
+
+  provider         Provider        @relation(fields: [providerId], references: [id])
+  template         ServiceTemplate @relation(fields: [templateId], references: [id])
+
+  bookings         Booking[]       // 👈 back-relation hacia Booking.providerService
+}
+
+model Booking {
+  id                 String           @id @default(cuid())
+  clientId           String
+  providerServiceId  String
+  scheduledAt        DateTime?
+  status             String           @default("PENDING") // PENDING | ACCEPTED | REJECTED | DONE | CANCELED
+  notes              String?
+  createdAt          DateTime         @default(now())
+
+  // Relaciones
+  client          User            @relation(fields: [clientId], references: [id])
+  providerService ProviderService @relation(fields: [providerServiceId], references: [id])
+}
